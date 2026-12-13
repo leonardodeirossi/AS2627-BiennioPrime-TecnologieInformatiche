@@ -1,0 +1,293 @@
+% === TEMPLATE:START ===
+% ==============================================================================
+% TEMPLATE BEAMER "MADRID" ORIGINALE + FONT UBUNTU SANS (LuaLaTeX)
+% Modifica questo blocco SOLO in 99_Template/document.tex e poi esegui:
+%   make sync                  (allinea e ricompila tutte le lezioni)
+%   make sync LESSONS="00_..." (allinea e ricompila solo lezioni specifiche)
+% ==============================================================================
+\documentclass[aspectratio=43, 10pt, italian]{beamer}
+
+% --- Font (Ubuntu Sans da ./fonts/, richiede LuaLaTeX) e lingua ---
+\usepackage{fontspec}
+\setsansfont{UbuntuSans}[
+  Path = ../fonts/,
+  Extension = .ttf,
+  UprightFont = *-Regular,
+  BoldFont = *-Bold,
+  ItalicFont = *-Italic,
+  BoldItalicFont = *-BoldItalic
+]
+\setmainfont{UbuntuSans}[
+  Path = ../fonts/,
+  Extension = .ttf,
+  UprightFont = *-Regular,
+  BoldFont = *-Bold,
+  ItalicFont = *-Italic,
+  BoldItalicFont = *-BoldItalic
+]
+\usepackage[italian]{babel}
+\usepackage{microtype}
+
+% --- Pacchetti didattici e grafici ---
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\graphicspath{{./}{./img/}{../99_Template/img/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\usetikzlibrary{shadows}
+\usepackage{listings}
+\usepackage[normalem]{ulem}
+
+\newcommand{\tikzmark}[1]{\tikz[overlay,remember picture] \node (#1) {};}
+
+% --- Tema originale di Beamer + Madrid senza personalizzazioni di colori ---
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=,      % importante: vuoto, così non rovina i colori di footer e indice di Beamer
+  urlcolor=blue    % classico blu per tutti gli \href e \url
+}
+
+% --- Layout frontespizio (solo titolo nel riquadro blu; sottotitolo, autore e data sotto) ---
+\makeatletter
+\setbeamertemplate{title page}{%
+  \vbox{}
+  \vfill
+  \begingroup
+    \centering
+    \begin{beamercolorbox}[sep=12pt,center,colsep=-4bp,rounded=true,shadow=true]{title}
+      \usebeamerfont{title}\LARGE\inserttitle\par
+    \end{beamercolorbox}%
+    \vskip2.2em\par
+    \ifx\insertsubtitle\@empty\else
+      {\usebeamerfont{subtitle}\large\color{black}\insertsubtitle\par}%
+      \vskip0.8em\par
+    \fi
+    \ifx\insertauthor\@empty\else
+      {\usebeamerfont{author}\small\color{black}\insertauthor\par}%
+    \fi
+    \ifx\insertinstitute\@empty\else
+      \vskip0.5em\par
+      {\usebeamerfont{institute}\footnotesize\color{black}\insertinstitute\par}%
+    \fi
+    \ifx\insertdate\@empty\else
+      \vskip1.3em\par
+      {\usebeamerfont{date}\large\color{black}\insertdate\par}%
+    \fi
+    \ifx\inserttitlegraphic\@empty\else
+      \vskip1.0em\par
+      {\usebeamercolor[fg]{titlegraphic}\inserttitlegraphic\par}%
+    \fi
+  \endgroup
+  \vfill
+}
+\makeatother
+
+% --- Slide indice automatica all'inizio di ogni sezione ---
+\AtBeginSection[]{
+  \begin{frame}[noframenumbering]{Indice dei contenuti}
+    \tableofcontents[
+      currentsection,
+      sectionstyle=show/shaded,
+      subsectionstyle=show/show/hide
+    ]
+  \end{frame}
+}
+
+% --- Ambienti didattici basati sui blocchi originali di Beamer Madrid ---
+\newenvironment{definizione}[2]{%
+  \begin{block}{Definizione\if\relax\detokenize{#1}\relax\else\ #1\fi\if\relax\detokenize{#2}\relax\else\ (\textit{#2})\fi}%
+}{%
+  \end{block}%
+}
+
+\newenvironment{esempio}[1][Esempio]{%
+  \begin{exampleblock}{#1}%
+}{%
+  \end{exampleblock}%
+}
+
+\newenvironment{attenzione}[1][Attenzione]{%
+  \begin{alertblock}{#1}%
+}{%
+  \end{alertblock}%
+}
+
+\newenvironment{esercizio}[1][Esercizio]{%
+  \begin{block}{#1}%
+}{%
+  \end{block}%
+}
+
+% --- Configurazione codice sorgente (listings) ---
+\lstdefinestyle{codice}{
+  backgroundcolor=\color{black!3},
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{structure.fg}\bfseries,
+  stringstyle=\color{red!60!black},
+  commentstyle=\color{green!45!black}\itshape,
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  numbersep=8pt,
+  stepnumber=1,
+  frame=single,
+  framesep=4pt,
+  framerule=0.5pt,
+  rulecolor=\color{black!25},
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=4,
+  showstringspaces=false,
+  captionpos=b,
+  literate=
+    {à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+    {À}{{\`A}}1 {È}{{\`E}}1 {É}{{\'E}}1 {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+    {°}{{\textdegree}}1
+}
+\lstset{style=codice}
+\renewcommand{\lstlistingname}{Codice}
+
+% Macro comoda per frammenti di codice inline
+\newcommand{\inlinecode}[1]{\texttt{#1}}
+
+% --- Metadati comuni del corso (condivisi tra tutte le lezioni) ---
+\newcommand{\corsonome}{TINF-01}
+\newcommand{\annoscolastico}{A.S. 2026/2027}
+
+\author[Leonardo Essam Dei Rossi]{Leonardo Essam Dei Rossi \\ leonardo.deirossi@istitutoadegasperi.it}
+% \institute[]{Istituto di Istruzione "A. Degasperi" \\ Borgo Valsugana (TN)}
+
+% Logo dell'Istituto nel frontespizio:
+% \titlegraphic{\includegraphics[height=2.0cm]{logo_degasperi.png}}
+
+% Per mostrare il logo in miniatura anche in basso a destra su tutte le slide, decommenta:
+% \logo{\includegraphics[height=0.75cm]{logo_degasperi.png}}
+
+% --- Macro per frontespizio e indice iniziale ---
+\newcommand{\makelessontitle}{%
+  \begin{frame}[plain, noframenumbering]
+    \titlepage
+  \end{frame}
+}
+
+\newcommand{\makelessontoc}{%
+  \begin{frame}[noframenumbering]{Indice dei contenuti}
+    \tableofcontents
+  \end{frame}
+}
+% === TEMPLATE:END ===
+
+% ==============================================================================
+% METADATI SPECIFICI DELLA LEZIONE (preservati da make sync)
+% ==============================================================================
+\title[Titolo Breve]{Titolo della Lezione}
+\subtitle{Modello di riferimento del corso}
+\date{\annoscolastico}
+
+\begin{document}
+
+\makelessontitle
+\makelessontoc
+
+% ==============================================================================
+\section{Concetti fondamentali}
+% ==============================================================================
+
+\begin{frame}{Obiettivi e blocchi didattici}
+  \begin{definizione}{1.1.1}{Algoritmo}
+    Una sequenza finita, ordinata e non ambigua di istruzioni elementari che risolve un problema in un tempo finito.
+  \end{definizione}
+
+  \vspace{0.3em}
+
+  \begin{itemize}
+    \item Chiarezza espositiva su formato \textbf{4:3} in stile universitario classico.
+    \item Tema originale Beamer \inlinecode{Madrid} con font \textbf{Ubuntu Sans}.
+    \item Stile coerente sincronizzabile tra tutte le lezioni con \inlinecode{make sync}.
+  \end{itemize}
+
+  \vspace{0.3em}
+
+  \begin{attenzione}[Nota per il docente]
+    Ricordarsi di aggiungere l'opzione \inlinecode{[fragile]} ai frame che contengono blocchi \inlinecode{lstlisting}.
+  \end{attenzione}
+\end{frame}
+
+% ==============================================================================
+\section{Codice, tabelle e schemi}
+% ==============================================================================
+
+\begin{frame}[fragile]{Esempio di codice sorgente}
+  \begin{lstlisting}[language=Python, caption={Calcolo della media in Python}]
+def calcola_media(valori):
+    # Verifica che la lista non sia vuota
+    if not valori:
+        return 0.0
+    return sum(valori) / len(valori)
+
+voti = [7, 8, 9, 8]
+print(f"Media finale: {calcola_media(voti):.2f}")
+  \end{lstlisting}
+
+  \begin{esercizio}[Prova in classe]
+    Modifica la funzione \inlinecode{calcola\_media} per restituire anche il voto minimo e il voto massimo.
+  \end{esercizio}
+\end{frame}
+
+\begin{frame}{Tabelle e diagrammi}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \textbf{Confronto complessità}
+      \vspace{0.5em}
+
+      \centering
+      \footnotesize
+      \begin{tabular}{lcc}
+        \toprule
+        \textbf{Algoritmo} & \textbf{Medio} & \textbf{Peggiore} \\
+        \midrule
+        Ricerca lineare & $O(n)$ & $O(n)$ \\
+        Ricerca binaria & $O(\log n)$ & $O(\log n)$ \\
+        Merge Sort & $O(n \log n)$ & $O(n \log n)$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+
+    \begin{column}{0.40\textwidth}
+      \textbf{Flusso di compilazione}
+      \vspace{0.5em}
+
+      \centering
+      \begin{tikzpicture}[
+        node distance=0.6cm,
+        box/.style={
+          rectangle, rounded corners=3pt, draw=structure.fg!65!white,
+          fill=structure.fg!10!white, thick, minimum width=2.8cm,
+          minimum height=0.62cm, font=\scriptsize\bfseries,
+          text=black
+        },
+        arr/.style={-{Stealth[length=5pt]}, thick, structure.fg!75!white}
+      ]
+        \node[box] (src) {Sorgente .tex};
+        \node[box, below=of src] (cmd) {latexmk / Make};
+        \node[box, below=of cmd, fill=green!10!white, draw=green!50!black] (pdf) {build/*.pdf};
+        \draw[arr] (src) -- (cmd);
+        \draw[arr] (cmd) -- (pdf);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.5em}
+
+  \begin{esempio}[Riepilogo rapido]
+    Ogni modifica allo stile in \inlinecode{99\_Template/document.tex} può essere propagata in un colpo solo a tutte le lezioni.
+  \end{esempio}
+\end{frame}
+
+\end{document}

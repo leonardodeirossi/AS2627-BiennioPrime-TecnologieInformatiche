@@ -1,0 +1,465 @@
+% === TEMPLATE:START ===
+% ==============================================================================
+% TEMPLATE BEAMER "MADRID" ORIGINALE + FONT UBUNTU SANS (LuaLaTeX)
+% Modifica questo blocco SOLO in 99_Template/document.tex e poi esegui:
+%   make sync                  (allinea e ricompila tutte le lezioni)
+%   make sync LESSONS="00_..." (allinea e ricompila solo lezioni specifiche)
+% ==============================================================================
+\documentclass[aspectratio=43, 10pt, italian]{beamer}
+
+% --- Font (Ubuntu Sans da ./fonts/, richiede LuaLaTeX) e lingua ---
+\usepackage{fontspec}
+\setsansfont{UbuntuSans}[
+  Path = ../fonts/,
+  Extension = .ttf,
+  UprightFont = *-Regular,
+  BoldFont = *-Bold,
+  ItalicFont = *-Italic,
+  BoldItalicFont = *-BoldItalic
+]
+\setmainfont{UbuntuSans}[
+  Path = ../fonts/,
+  Extension = .ttf,
+  UprightFont = *-Regular,
+  BoldFont = *-Bold,
+  ItalicFont = *-Italic,
+  BoldItalicFont = *-BoldItalic
+]
+\usepackage[italian]{babel}
+\usepackage{microtype}
+
+% --- Pacchetti didattici e grafici ---
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\graphicspath{{./}{./img/}{../99_Template/img/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\usetikzlibrary{shadows}
+\usepackage{listings}
+\usepackage[normalem]{ulem}
+
+\newcommand{\tikzmark}[1]{\tikz[overlay,remember picture] \node (#1) {};}
+
+% --- Tema originale di Beamer + Madrid senza personalizzazioni di colori ---
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=,      % importante: vuoto, così non rovina i colori di footer e indice di Beamer
+  urlcolor=blue    % classico blu per tutti gli \href e \url
+}
+
+% --- Layout frontespizio (solo titolo nel riquadro blu; sottotitolo, autore e data sotto) ---
+\makeatletter
+\setbeamertemplate{title page}{%
+  \vbox{}
+  \vfill
+  \begingroup
+    \centering
+    \begin{beamercolorbox}[sep=12pt,center,colsep=-4bp,rounded=true,shadow=true]{title}
+      \usebeamerfont{title}\LARGE\inserttitle\par
+    \end{beamercolorbox}%
+    \vskip2.2em\par
+    \ifx\insertsubtitle\@empty\else
+      {\usebeamerfont{subtitle}\large\color{black}\insertsubtitle\par}%
+      \vskip0.8em\par
+    \fi
+    \ifx\insertauthor\@empty\else
+      {\usebeamerfont{author}\small\color{black}\insertauthor\par}%
+    \fi
+    \ifx\insertinstitute\@empty\else
+      \vskip0.5em\par
+      {\usebeamerfont{institute}\footnotesize\color{black}\insertinstitute\par}%
+    \fi
+    \ifx\insertdate\@empty\else
+      \vskip1.3em\par
+      {\usebeamerfont{date}\large\color{black}\insertdate\par}%
+    \fi
+    \ifx\inserttitlegraphic\@empty\else
+      \vskip1.0em\par
+      {\usebeamercolor[fg]{titlegraphic}\inserttitlegraphic\par}%
+    \fi
+  \endgroup
+  \vfill
+}
+\makeatother
+
+% --- Slide indice automatica all'inizio di ogni sezione ---
+\AtBeginSection[]{
+  \begin{frame}[noframenumbering]{Indice dei contenuti}
+    \tableofcontents[
+      currentsection,
+      sectionstyle=show/shaded,
+      subsectionstyle=show/show/hide
+    ]
+  \end{frame}
+}
+
+% --- Ambienti didattici basati sui blocchi originali di Beamer Madrid ---
+\newenvironment{definizione}[2]{%
+  \begin{block}{Definizione\if\relax\detokenize{#1}\relax\else\ #1\fi\if\relax\detokenize{#2}\relax\else\ (\textit{#2})\fi}%
+}{%
+  \end{block}%
+}
+
+\newenvironment{esempio}[1][Esempio]{%
+  \begin{exampleblock}{#1}%
+}{%
+  \end{exampleblock}%
+}
+
+\newenvironment{attenzione}[1][Attenzione]{%
+  \begin{alertblock}{#1}%
+}{%
+  \end{alertblock}%
+}
+
+\newenvironment{esercizio}[1][Esercizio]{%
+  \begin{block}{#1}%
+}{%
+  \end{block}%
+}
+
+% --- Configurazione codice sorgente (listings) ---
+\lstdefinestyle{codice}{
+  backgroundcolor=\color{black!3},
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{structure.fg}\bfseries,
+  stringstyle=\color{red!60!black},
+  commentstyle=\color{green!45!black}\itshape,
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  numbersep=8pt,
+  stepnumber=1,
+  frame=single,
+  framesep=4pt,
+  framerule=0.5pt,
+  rulecolor=\color{black!25},
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=4,
+  showstringspaces=false,
+  captionpos=b,
+  literate=
+    {à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+    {À}{{\`A}}1 {È}{{\`E}}1 {É}{{\'E}}1 {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+    {°}{{\textdegree}}1
+}
+\lstset{style=codice}
+\renewcommand{\lstlistingname}{Codice}
+
+% Macro comoda per frammenti di codice inline
+\newcommand{\inlinecode}[1]{\texttt{#1}}
+
+% --- Metadati comuni del corso (condivisi tra tutte le lezioni) ---
+\newcommand{\corsonome}{TINF-01}
+\newcommand{\annoscolastico}{A.S. 2026/2027}
+
+\author[Leonardo Essam Dei Rossi]{Leonardo Essam Dei Rossi \\ leonardo.deirossi@istitutoadegasperi.it}
+% \institute[]{Istituto di Istruzione "A. Degasperi" \\ Borgo Valsugana (TN)}
+
+% Logo dell'Istituto nel frontespizio:
+% \titlegraphic{\includegraphics[height=2.0cm]{logo_degasperi.png}}
+
+% Per mostrare il logo in miniatura anche in basso a destra su tutte le slide, decommenta:
+% \logo{\includegraphics[height=0.75cm]{logo_degasperi.png}}
+
+% --- Macro per frontespizio e indice iniziale ---
+\newcommand{\makelessontitle}{%
+  \begin{frame}[plain, noframenumbering]
+    \titlepage
+  \end{frame}
+}
+
+\newcommand{\makelessontoc}{%
+  \begin{frame}[noframenumbering]{Indice dei contenuti}
+    \tableofcontents
+  \end{frame}
+}
+% === TEMPLATE:END ===
+
+% ==============================================================================
+% METADATI SPECIFICI DELLA LEZIONE (preservati da make sync)
+% ==============================================================================
+\title[Tecnologie Informatiche]{Tecnologie Informatiche}
+\subtitle{Introduzione al corso}
+\date{\annoscolastico}
+
+\begin{document}
+
+\makelessontitle
+\makelessontoc
+
+\section{Presentazione}
+\subsection{Presentazione del Docente}
+
+\begin{frame}
+  \frametitle{Presentazione del Docente \hfill (1)}
+
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item \textbf{Leonardo Essam Dei Rossi;}
+        
+        \vspace{\baselineskip}
+
+        \item Interessi:
+          \begin{itemize}
+            \item Insegnamento dell'Informatica (K-12);
+            \item Sviluppo Web e BdD;
+            \item Sw. gestionali.
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{figure}
+        \includegraphics[width=0.90\textwidth]{img/leode-wiredfestival.jpg}
+      \end{figure}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Presentazione del Docente \hfill (2)}
+
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Praticante di arti marziali dal $\sim$2012;
+        
+        \vspace{\baselineskip}
+
+        \item Menzioni:
+          \begin{itemize}
+            \item $1^\circ$ Dan Kung Fu Shaolin;
+            \item $2^\circ$ Chi Viet Tai Chi. \tikzmark{inizio}
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[remember picture]
+        \node[inner sep=0pt] (foto) {
+          \includegraphics[width=0.70\textwidth]{img/Schermata_20261212_205931.png}
+        };
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[->, >=stealth, thick, blue!70!gray] 
+      ([xshift=4pt, yshift=3pt]inizio) -- ([xshift=-6pt, yshift=-0.5cm]foto.west);
+  \end{tikzpicture}
+\end{frame}
+
+\subsection{Presentazione della Classe}
+
+\begin{frame}
+  \frametitle{Presentazione della Classe}
+
+  \begin{itemize}
+    \item Link Mentimeter:
+      \begin{itemize}
+        \item \href{https://ldeirossi.altervista.org/link.php?a=mentimeter126}{https://ldeirossi.altervista.org/link.php?a=mentimeter126}
+      \end{itemize}
+  \end{itemize}
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south east, inner sep=0pt] at ([xshift=-0.5cm, yshift=0.5cm]current page.south east) {
+      \includegraphics[width=2cm]{img/channels4_profile.jpg}
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\section{Questionario di inizio anno}
+
+\begin{frame}
+  \frametitle{Questionario di inizio anno}
+
+  \begin{itemize}
+    \item Compilare per la prossima settimana il questionario:
+      \begin{itemize}
+        \item \href{https://forms.gle/vLDgRPvgBHLfpADL7}{https://forms.gle/vLDgRPvgBHLfpADL7}
+      \end{itemize}
+
+    \vspace{\baselineskip}
+
+    \item \textbf{Per farmi un'idea iniziale!}
+  \end{itemize}
+\end{frame}
+
+\section{Materiale e programma didattico}
+\subsection{Sito Web del corso}
+
+\begin{frame}
+  \frametitle{Sito Web del corso}
+
+  \begin{itemize}
+    \item Il corso è dotato di un sito Web:
+      \begin{itemize}
+        \item \href{https://ldeirossi.altervista.org/link.php?a=26tinf}{https://ldeirossi.altervista.org/link.php?a=26tinf}
+      \end{itemize}
+
+    \vspace{\baselineskip}
+
+    \item Potete trovare:
+      \begin{itemize}
+        \item Slide e handout\footnote{\textbf{Handout:} slide in versione "\textit{ridotta}" (no animazioni, ecc.)};
+        \item Esercizi e soluzioni;
+        \item Materiale aggiuntivo;
+        \item Argomenti lezione-per-lezione;
+        \item Temi/verifiche (anche di anni precedenti - !!).
+      \end{itemize}
+  \end{itemize}
+
+  \pause
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[
+      draw=black,              % Bordo nero
+      line width=0.6pt,        % Spessore del bordo
+      fill=yellow,             % Sfondo giallo acceso (puoi usare anche yellow!90!white)
+      drop shadow={            % Ombra leggera in basso a destra
+        shadow xshift=1.5pt,
+        shadow yshift=-1.5pt,
+        opacity=0.4
+      },
+      text width=4.6cm,        % Larghezza interna del box (manda a capo il testo)
+      minimum height=2.8cm,    % Altezza minima del riquadro
+      align=center,            % Testo centrato orizzontalmente
+      inner sep=10pt           % Margine interno tra bordo e testo
+    ] at ([xshift=3.4cm, yshift=0.2cm]current page.center) {
+      Comunque su Classroom verranno pubblicati i materiali (link alle pagine del sito)!
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\subsection{Programma didattico}
+
+\begin{frame}
+  \frametitle{Programma didattico}
+
+  \begin{itemize}
+    \item TBD
+  \end{itemize}
+\end{frame}
+
+\section{Metodi didattici e di valutazione}
+\subsection{Metodi didattici}
+
+\begin{frame}
+  \frametitle{Metodi didattici \hfill (1)}
+
+  \begin{definizione}{0.4.1}{Didattica partecipativa}
+    La didattica partecipativa propone una netta rottura rispetto ai tradizionali criteri teorici e
+    metodologici contenutistici ed auto-referenziali, restituendo centralità alle persone
+    portatrici di bisogni e competenze insieme alle quali realizzare un processo di emancipazione.
+  \end{definizione}
+
+  \vfill
+
+  \includegraphics[width=4cm]{img/Schermata_20261212_213020.png}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Metodi didattici \hfill (2)}
+
+  \begin{center}
+    \includegraphics[width=0.85\textwidth]{img/Schermata_20261212_213145.png}
+  \end{center}
+
+  \vfill
+
+  \textbf{A. Montresor.} \textit{Introduzione al corso}, Algoritmi e strutture dati
+  \\
+  Università degli Studi di Trento, Anno accademico 2025/26. \href{https://disi.unitn.it/~montreso/asd/slides/00-introcorso.pdf}{[link]}
+\end{frame}
+
+\subsection{Prove di verifica}
+
+\begin{frame}
+  \frametitle{Prove di verifica}
+
+  \begin{itemize}
+    \item TBD
+  \end{itemize}
+\end{frame}
+
+\section{L'Informatica nell'era di ChatGPT}
+
+\begin{frame}
+  \frametitle{L'Informatica nell'era di ChatGPT}
+
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.80\textwidth]{img/Schermata_20261212_213544.png}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item \textcolor{gray}{\sout{Cerco qualcosa su StackOverflow!}}
+        \item Chiedo a ChatGPT!
+      \end{itemize}
+
+      \vspace{\baselineskip}
+
+      \begin{center}
+        \includegraphics[width=0.90\textwidth]{img/Schermata_20261213_100723.png}
+      \end{center}      
+    \end{column}
+  \end{columns}
+
+  \vfill
+
+  \textbf{A. Montresor.} \textit{Introduzione al corso}, Algoritmi e strutture dati
+  \\
+  Università degli Studi di Trento, Anno accademico 2025/26. \href{https://disi.unitn.it/~montreso/asd/slides/00-introcorso.pdf}{[link]}
+\end{frame}
+
+\section{Riflessioni}
+
+\begin{frame}
+  \frametitle{Riflessioni \hfill (1)}
+  
+  \begin{columns}
+    \begin{column}{0.60\textwidth}
+      \guillemotleft Chiedi, e ti vergognerai un attimo, non chiedere e ti vergognerai per sempre.\guillemotright
+
+      \begin{flushright}
+        \textbf{Murakami Haruki}
+        \\
+        \textit{Kafka sulla spiaggia}
+      \end{flushright}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Riflessioni \hfill (2)}
+  
+  \begin{columns}
+    \begin{column}{0.60\textwidth}
+      \guillemotleft If a listener nods his head when you're explaining your program, wake him up.\guillemotright
+
+      \begin{flushright}
+        \textbf{Alan Perlis}
+        \\
+        \textit{Epigrams on Programming}
+      \end{flushright}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Domande?}
+\end{frame}
+
+\end{document}
