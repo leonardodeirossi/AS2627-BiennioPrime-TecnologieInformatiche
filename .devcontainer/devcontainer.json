@@ -1,0 +1,33 @@
+{
+  "name": "LaTeX (TeX Live + Makefile + minted)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "James-Yu.latex-workshop"
+      ],
+      "settings": {
+        "latex-workshop.latex.autoBuild.run": "onSave",
+        "latex-workshop.latex.recipes": [
+          {
+            "name": "Makefile",
+            "tools": [
+              "make"
+            ]
+          }
+        ],
+        "latex-workshop.latex.tools": [
+          {
+            "name": "make",
+            "command": "make",
+            "args": [],
+            "env": {}
+          }
+        ],
+        "latex-workshop.view.pdf.viewer": "tab"
+      }
+    }
+  }
+}
