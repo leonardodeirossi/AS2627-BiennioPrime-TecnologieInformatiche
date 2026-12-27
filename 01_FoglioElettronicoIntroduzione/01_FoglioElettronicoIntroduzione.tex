@@ -1,0 +1,579 @@
+% === TEMPLATE:START ===
+% ==============================================================================
+% TEMPLATE BEAMER "MADRID" ORIGINALE + FONT UBUNTU SANS (LuaLaTeX)
+% Modifica questo blocco SOLO in 99_Template/document.tex e poi esegui:
+%   make sync                  (allinea e ricompila tutte le lezioni)
+%   make sync LESSONS="00_..." (allinea e ricompila solo lezioni specifiche)
+% ==============================================================================
+\documentclass[aspectratio=43, 10pt, italian]{beamer}
+
+% --- Font (Ubuntu Sans da ./fonts/, richiede LuaLaTeX) e lingua ---
+\usepackage{fontspec}
+\setsansfont{UbuntuSans}[
+  Path = ../fonts/,
+  Extension = .ttf,
+  UprightFont = *-Regular,
+  BoldFont = *-Bold,
+  ItalicFont = *-Italic,
+  BoldItalicFont = *-BoldItalic
+]
+\setmainfont{UbuntuSans}[
+  Path = ../fonts/,
+  Extension = .ttf,
+  UprightFont = *-Regular,
+  BoldFont = *-Bold,
+  ItalicFont = *-Italic,
+  BoldItalicFont = *-BoldItalic
+]
+\usepackage[italian]{babel}
+\usepackage{microtype}
+
+% --- Pacchetti didattici e grafici ---
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\graphicspath{{./}{./img/}{../99_Template/img/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\usetikzlibrary{shadows}
+\usepackage{listings}
+\usepackage[normalem]{ulem}
+
+\newcommand{\tikzmark}[1]{\tikz[overlay,remember picture] \node (#1) {};}
+
+% --- Tema originale di Beamer + Madrid senza personalizzazioni di colori ---
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=,      % importante: vuoto, così non rovina i colori di footer e indice di Beamer
+  urlcolor=blue    % classico blu per tutti gli \href e \url
+}
+
+% --- Layout frontespizio (solo titolo nel riquadro blu; sottotitolo, autore e data sotto) ---
+\makeatletter
+\setbeamertemplate{title page}{%
+  \vbox{}
+  \vfill
+  \begingroup
+    \centering
+    \begin{beamercolorbox}[sep=12pt,center,colsep=-4bp,rounded=true,shadow=true]{title}
+      \usebeamerfont{title}\LARGE\inserttitle\par
+    \end{beamercolorbox}%
+    \vskip2.2em\par
+    \ifx\insertsubtitle\@empty\else
+      {\usebeamerfont{subtitle}\large\color{black}\insertsubtitle\par}%
+      \vskip0.8em\par
+    \fi
+    \ifx\insertauthor\@empty\else
+      {\usebeamerfont{author}\small\color{black}\insertauthor\par}%
+    \fi
+    \ifx\insertinstitute\@empty\else
+      \vskip0.5em\par
+      {\usebeamerfont{institute}\footnotesize\color{black}\insertinstitute\par}%
+    \fi
+    \ifx\insertdate\@empty\else
+      \vskip1.3em\par
+      {\usebeamerfont{date}\large\color{black}\insertdate\par}%
+    \fi
+    \ifx\inserttitlegraphic\@empty\else
+      \vskip1.0em\par
+      {\usebeamercolor[fg]{titlegraphic}\inserttitlegraphic\par}%
+    \fi
+  \endgroup
+  \vfill
+}
+\makeatother
+
+% --- Slide indice automatica all'inizio di ogni sezione ---
+\AtBeginSection[]{
+  \begin{frame}[noframenumbering]{Indice dei contenuti}
+    \tableofcontents[
+      currentsection,
+      sectionstyle=show/shaded,
+      subsectionstyle=show/show/hide
+    ]
+  \end{frame}
+}
+
+% --- Ambienti didattici basati sui blocchi originali di Beamer Madrid ---
+\newenvironment{definizione}[2]{%
+  \begin{block}{Definizione\if\relax\detokenize{#1}\relax\else\ #1\fi\if\relax\detokenize{#2}\relax\else\ (\textit{#2})\fi}%
+}{%
+  \end{block}%
+}
+
+\newenvironment{esempio}[1][Esempio]{%
+  \begin{exampleblock}{#1}%
+}{%
+  \end{exampleblock}%
+}
+
+\newenvironment{attenzione}[1][Attenzione]{%
+  \begin{alertblock}{#1}%
+}{%
+  \end{alertblock}%
+}
+
+\newenvironment{esercizio}[1][Esercizio]{%
+  \begin{block}{#1}%
+}{%
+  \end{block}%
+}
+
+% --- Configurazione codice sorgente (listings) ---
+\lstdefinestyle{codice}{
+  backgroundcolor=\color{black!3},
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{structure.fg}\bfseries,
+  stringstyle=\color{red!60!black},
+  commentstyle=\color{green!45!black}\itshape,
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  numbersep=8pt,
+  stepnumber=1,
+  frame=single,
+  framesep=4pt,
+  framerule=0.5pt,
+  rulecolor=\color{black!25},
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=4,
+  showstringspaces=false,
+  captionpos=b,
+  literate=
+    {à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+    {À}{{\`A}}1 {È}{{\`E}}1 {É}{{\'E}}1 {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+    {°}{{\textdegree}}1
+}
+\lstset{style=codice}
+\renewcommand{\lstlistingname}{Codice}
+
+% Macro comoda per frammenti di codice inline
+\newcommand{\inlinecode}[1]{\texttt{#1}}
+
+% --- Metadati comuni del corso (condivisi tra tutte le lezioni) ---
+\newcommand{\corsonome}{TINF-01}
+\newcommand{\annoscolastico}{A.S. 2026/2027}
+
+\author[Leonardo Essam Dei Rossi]{Leonardo Essam Dei Rossi \\ leonardo.deirossi@istitutoadegasperi.it}
+% \institute[]{Istituto di Istruzione "A. Degasperi" \\ Borgo Valsugana (TN)}
+
+% Logo dell'Istituto nel frontespizio:
+% \titlegraphic{\includegraphics[height=2.0cm]{logo_degasperi.png}}
+
+% Per mostrare il logo in miniatura anche in basso a destra su tutte le slide, decommenta:
+% \logo{\includegraphics[height=0.75cm]{logo_degasperi.png}}
+
+% --- Macro per frontespizio e indice iniziale ---
+\newcommand{\makelessontitle}{%
+  \begin{frame}[plain, noframenumbering]
+    \titlepage
+  \end{frame}
+}
+
+\newcommand{\makelessontoc}{%
+  \begin{frame}[noframenumbering]{Indice dei contenuti}
+    \tableofcontents
+  \end{frame}
+}
+% === TEMPLATE:END ===
+
+% ==============================================================================
+% METADATI SPECIFICI DELLA LEZIONE (preservati da make sync)
+% ==============================================================================
+\title[Il foglio elettronico - Introduzione]{Tecnologie Informatiche}
+\subtitle{Il foglio elettronico - Introduzione}
+\date{\annoscolastico}
+
+\begin{document}
+
+\makelessontitle
+\makelessontoc
+
+\section{Introduzione}
+
+\begin{frame}
+  \frametitle{Introduzione \hfill (1)}
+
+  \begin{itemize}
+    \item Nella storia dell'informatica il \textbf{foglio elettronico} è stata una delle applicazioni di maggior successo per i \textit{Personal Computer} (PC);
+    
+    \pause
+    \vspace{\baselineskip}
+
+    \item Un tempo, la contabilità veniva fatta con:
+      \begin{itemize}
+        \item Carta;
+        \item Penna;
+        \item Calcolatrice.
+      \end{itemize}
+  \end{itemize}
+
+  \pause
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[
+      draw=black,              % Bordo nero
+      line width=0.6pt,        % Spessore del bordo
+      fill=yellow,             % Sfondo giallo acceso (puoi usare anche yellow!90!white)
+      drop shadow={            % Ombra leggera in basso a destra
+        shadow xshift=1.5pt,
+        shadow yshift=-1.5pt,
+        opacity=0.4
+      },
+      text width=4.4cm,        % Larghezza interna del box (manda a capo il testo)
+      minimum height=1.2cm,    % Altezza minima del riquadro
+      align=center,            % Testo centrato orizzontalmente
+      inner sep=10pt           % Margine interno tra bordo e testo
+    ] at ([xshift=2.6cm, yshift=-1.2cm]current page.center) {
+      \textbf{Q:} Un possibile problema?
+    };
+  \end{tikzpicture}
+
+  \pause
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[
+      draw=black,              % Bordo nero
+      line width=0.6pt,        % Spessore del bordo
+      fill=orange,             % Sfondo giallo acceso (puoi usare anche yellow!90!white)
+      drop shadow={            % Ombra leggera in basso a destra
+        shadow xshift=1.5pt,
+        shadow yshift=-1.5pt,
+        opacity=0.4
+      },
+      text width=5cm,        % Larghezza interna del box (manda a capo il testo)
+      minimum height=1.2cm,    % Altezza minima del riquadro
+      align=center,            % Testo centrato orizzontalmente
+      inner sep=10pt           % Margine interno tra bordo e testo
+    ] at ([xshift=-2.4cm, yshift=-2.8cm]current page.center) {
+      \textbf{A:} Era molto facile fare errori!
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Introduzione \hfill (2)}
+
+  \begin{itemize}
+    \item Grazie al foglio elettronico, la contabilità è stata sostituita da un sistema di \textbf{calcolo automatico} molto più \underline{rapido} e \underline{accurato};
+    
+    \pause
+    \vspace{\baselineskip}
+
+    \item L'utilità del foglio elettronico va anche oltre la contabilità:
+    \pause
+    \begin{itemize}
+      \item Archiviazione di dati;
+      \pause
+      \item Funzioni logico-matematiche avanzate;
+      \pause
+      \item Creazione di grafici e report visivi.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\section{Le applicazioni di foglio di calcolo}
+
+\begin{frame}
+  \frametitle{Le applicazioni di foglio di calcolo \hfill (1)}
+
+  \begin{definizione}{1.2.1}{Foglio elettronico}
+    Il foglio elettronico (o foglio di calcolo) è un potente strumento per archiviare dati,
+    organizzarli, usarli per analisi statistiche e visualizzarli in forma grafica.
+  \end{definizione}
+
+  \pause
+
+  \begin{itemize}
+    \item Storicamente, l’applicazione più famosa per i fogli elettronici è \textbf{Microsoft Excel};
+  \end{itemize}
+
+  \pause
+
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Difatti, è di uso comune dire "\textit{foglio Excel}" come sinonimo di "\textit{foglio elettronico}";
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.80\textwidth]{img/Schermata_20261213_104143.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Le applicazioni di foglio di calcolo \hfill (2)}
+
+  \begin{itemize}
+    \item Un’altra applicazione diffusa è \textbf{LibreOffice Calc};
+    \item Calc è un'applicazione \underline{alternativa e compatibile} a MS Excel.
+  \end{itemize}
+
+  \vspace{2\baselineskip}
+
+  \begin{columns}
+    \begin{column}{0.38\textwidth}
+      
+    \end{column}
+
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=0.80\textwidth]{img/Schermata_20261213_104422.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Suite Google Workspace}
+
+\begin{frame}
+  \frametitle{Suite Google Workspace \hfill (1)}
+
+  \begin{itemize}
+    \item Negli ultimi anni ha sempre più preso piede un nuovo software \textit{cloud-based}: \textbf{Fogli Google};
+  \end{itemize}
+
+  \vspace{2\baselineskip}
+
+  \begin{columns}
+    \begin{column}{0.38\textwidth}
+      \centering
+      \includegraphics[width=0.80\textwidth]{img/Schermata_20261213_104744.png}
+    \end{column}
+
+    \begin{column}{0.58\textwidth}
+      
+    \end{column}
+  \end{columns}
+
+  \pause
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[
+      draw=black,              % Bordo nero
+      line width=0.6pt,        % Spessore del bordo
+      fill=yellow,             % Sfondo giallo acceso (puoi usare anche yellow!90!white)
+      drop shadow={            % Ombra leggera in basso a destra
+        shadow xshift=1.5pt,
+        shadow yshift=-1.5pt,
+        opacity=0.4
+      },
+      text width=4.4cm,        % Larghezza interna del box (manda a capo il testo)
+      minimum height=1.2cm,    % Altezza minima del riquadro
+      align=center,            % Testo centrato orizzontalmente
+      inner sep=10pt           % Margine interno tra bordo e testo
+    ] at ([xshift=2.6cm, yshift=1cm]current page.center) {
+      \textbf{Q:} Cosa significa \textit{cloud-based}?
+    };
+  \end{tikzpicture}
+
+  \pause
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[
+      draw=black,              % Bordo nero
+      line width=0.6pt,        % Spessore del bordo
+      fill=orange,             % Sfondo giallo acceso (puoi usare anche yellow!90!white)
+      drop shadow={            % Ombra leggera in basso a destra
+        shadow xshift=1.5pt,
+        shadow yshift=-1.5pt,
+        opacity=0.4
+      },
+      text width=5.2cm,        % Larghezza interna del box (manda a capo il testo)
+      minimum height=2cm,    % Altezza minima del riquadro
+      align=center,            % Testo centrato orizzontalmente
+      inner sep=10pt           % Margine interno tra bordo e testo
+    ] at ([xshift=-2.6cm, yshift=-1cm]current page.center) {
+      \textbf{A:} Cloud-based significa che è un software basato sul Web e quindi utilizzabile via browser.
+    };
+  \end{tikzpicture}
+
+  \pause
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[
+      draw=black,              % Bordo nero
+      line width=0.6pt,        % Spessore del bordo
+      fill=green,             % Sfondo giallo acceso (puoi usare anche yellow!90!white)
+      drop shadow={            % Ombra leggera in basso a destra
+        shadow xshift=1.5pt,
+        shadow yshift=-1.5pt,
+        opacity=0.4
+      },
+      text width=4.2cm,        % Larghezza interna del box (manda a capo il testo)
+      minimum height=1.2cm,    % Altezza minima del riquadro
+      align=center,            % Testo centrato orizzontalmente
+      inner sep=10pt           % Margine interno tra bordo e testo
+    ] at ([xshift=2.6cm, yshift=-2.5cm]current page.center) {
+      \textbf{Non installiamo nulla sul nostro PC!}
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Suite Google Workspace \hfill (2)}
+
+  \begin{itemize}
+    \item Negli ultimi anni ha sempre più preso piede un nuovo software \textit{cloud-based}: \textbf{Fogli Google};
+  \end{itemize}
+
+  \vspace{2\baselineskip}
+
+  \begin{columns}
+    \begin{column}{0.38\textwidth}
+      \centering
+      \includegraphics[width=0.80\textwidth]{img/Schermata_20261213_104744.png}
+    \end{column}
+
+    \begin{column}{0.58\textwidth}
+      
+    \end{column}
+  \end{columns}
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[
+      draw=black,              % Bordo nero
+      line width=0.6pt,        % Spessore del bordo
+      fill=yellow,             % Sfondo giallo acceso (puoi usare anche yellow!90!white)
+      drop shadow={            % Ombra leggera in basso a destra
+        shadow xshift=1.5pt,
+        shadow yshift=-1.5pt,
+        opacity=0.4
+      },
+      text width=4.4cm,        % Larghezza interna del box (manda a capo il testo)
+      minimum height=1.2cm,    % Altezza minima del riquadro
+      align=center,            % Testo centrato orizzontalmente
+      inner sep=10pt           % Margine interno tra bordo e testo
+    ] at ([xshift=-2.6cm, yshift=0.8cm]current page.center) {
+      \textbf{Q:} Che accorgimento dobbiamo considerare?
+    };
+  \end{tikzpicture}
+
+  \pause
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[
+      draw=black,              % Bordo nero
+      line width=0.6pt,        % Spessore del bordo
+      fill=orange,             % Sfondo giallo acceso (puoi usare anche yellow!90!white)
+      drop shadow={            % Ombra leggera in basso a destra
+        shadow xshift=1.5pt,
+        shadow yshift=-1.5pt,
+        opacity=0.4
+      },
+      text width=5.2cm,        % Larghezza interna del box (manda a capo il testo)
+      minimum height=2cm,    % Altezza minima del riquadro
+      align=center,            % Testo centrato orizzontalmente
+      inner sep=10pt           % Margine interno tra bordo e testo
+    ] at ([xshift=2.6cm, yshift=-1.2cm]current page.center) {
+      \textbf{A:} Che un software cloud-based, per definizione, ha bisogno di una connessione ad Internet!
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Suite Google Workspace \hfill (3)}
+
+  \begin{itemize}
+    \item \textbf{Q:} \textit{Quali sono i vantaggi di Fogli Google rispetto a MS Excel?}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Suite Google Workspace \hfill (4)}
+
+  Tabella...
+
+  \pause
+
+  \begin{itemize}
+    \item Con l'account Google \href{mailto:nome.cognome@istitutoadegasperi.it}{nome.cognome@istitutoadegasperi.it} è possibile accedere a Fogli Google e a tutta la suite Google Workspace.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Suite Google Workspace \hfill (5)}
+
+  \begin{itemize}
+    \item Per accedere a Fogli Google:
+      \begin{itemize}
+        \item \href{https://docs.google.com/spreadsheets/}{https://docs.google.com/spreadsheets/}
+      \end{itemize}
+  \end{itemize}
+
+  Foto...
+\end{frame}
+
+\section{L'interfaccia del foglio elettronico}
+
+\begin{frame}
+  \frametitle{L'interfaccia del foglio elettronico}
+
+  \begin{itemize}
+    \item Per creare un nuovo foglio di calcolo:
+  \end{itemize}
+
+  Foto...
+\end{frame}
+
+\subsection{Barra dei menu e di formattazione}
+
+\begin{frame}
+  \frametitle{Barra dei menu e di formattazione}
+
+  Foto...
+\end{frame}
+
+\subsection{Casella della formula}
+
+\begin{frame}
+  \frametitle{Casella della formula}
+
+  Foto...
+\end{frame}
+
+\subsection{Griglia righe / colonne}
+
+\begin{frame}
+  \frametitle{Griglia righe / colonne}
+
+  Foto...
+\end{frame}
+
+\section{Le celle nel foglio elettronico}
+
+\begin{frame}
+  \frametitle{Le celle nel foglio elettronico \hfill (1)}
+
+  \begin{itemize}
+    \item Una \textbf{cella} si può considerare come un \textit{contenitore di dati};
+    \vspace{\baselineskip}
+    \item Una singola cella è indicata da due componenti, \textbf{riga} e \textbf{colonna}:
+      \begin{itemize}
+        \item \texttt{A1, B2, C8, D6, ...}
+      \end{itemize}
+    \vspace{\baselineskip}
+    \item Le dimensioni "fisiche" (sulla griglia) si possono regolare in larghezza e altezza per adattarle al loro contenuto.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Le celle nel foglio elettronico \hfill (2)}
+
+    
+\end{frame}
+
+\subsection{Coordinate di una cella}
+\subsection{Riferimenti relativi e assoluti}
+\subsection{Le operazioni aritmetiche fondamentali}
+
+\end{document}
